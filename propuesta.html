@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propuesta E-commerce - Microfarma</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos personalizados para la página y el efecto de partículas */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc; /* Color de respaldo */
+        }
+
+        /* El canvas se posiciona fijo en el fondo */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; 
+            background-color: #ffffff; 
+        }
+
+        /* Contenedor principal para el contenido */
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            background-color: transparent; 
+        }
+        
+        /* Clases personalizadas */
+        .brand-red {
+            color: #E53E3E; 
+        }
+        .bg-brand-red {
+            background-color: #E53E3E;
+        }
+        .border-brand-red {
+            border-color: #E53E3E;
+        }
+        .section {
+            padding: 6rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Evita que los elementos animados se vean antes de tiempo */
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.1); /* Fondo más transparente */
+            backdrop-filter: blur(20px); /* Efecto de desenfoque */
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            border: 2px solid #E53E3E; /* Borde rojo */
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-content {
+            flex-grow: 1;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgb(229 62 62 / 0.25);
+        }
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px; /* Desplazamiento para el encabezado fijo */
+        }
+        .diagram-arrow {
+            transform: rotate(90deg);
+        }
+        @media (min-width: 768px) {
+            .diagram-arrow {
+                transform: rotate(0deg);
+            }
+        }
+        
+        @keyframes flow {
+            0% { color: #9CA3AF; } /* gray-400 */
+            50% { color: #E53E3E; } /* brand-red */
+            100% { color: #9CA3AF; } /* gray-400 */
+        }
+
+        .animated-arrow {
+            animation: flow 2.5s infinite;
+        }
+        
+        /* --- MEJORAS Y EFECTOS PROFESIONALES --- */
+        
+        /* 1. Pulido del Encabezado y Enlace Activo */
+        .nav-link {
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background-color: #E53E3E;
+            transition: width 0.3s ease-in-out;
+        }
+        .nav-link:hover::after, .nav-link.active-nav::after {
+            width: 100%;
+        }
+        .nav-link.active-nav {
+            color: #E53E3E !important;
+            font-weight: 700;
+        }
+        
+        /* 2. Efecto Hover Mejorado en Elementos Interactivos */
+        .feature-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, border-color 0.3s ease-in-out;
+        }
+        .feature-card:hover {
+             transform: translateY(-8px);
+             box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        /* 3. Pulido de Botones */
+        .cta-button {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(229, 62, 62, 0.25);
+        }
+        
+        /* 4. Animaciones al Desplazar (Scroll Reveal) */
+        .scroll-animate {
+            opacity: 0;
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .scroll-animate.fade-in { transform: translateY(20px); }
+        .scroll-animate.fade-in-up { transform: translateY(50px); }
+        .scroll-animate.fade-in-left { transform: translateX(-50px); }
+        .scroll-animate.fade-in-right { transform: translateX(50px); }
+        .scroll-animate.zoom-in { transform: scale(0.9); }
+        .scroll-animate.visible {
+            opacity: 1;
+            transform: translate(0, 0) scale(1);
+        }
+
+        /* 5. Estilos para Tooltip de Arquitectura */
+        .architecture-item {
+            position: relative;
+        }
+        .architecture-tooltip {
+            position: absolute;
+            bottom: 105%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background-color: #2d3748; /* gray-800 */
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            width: 280px;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .architecture-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #2d3748 transparent transparent transparent;
+        }
+        .architecture-item:hover .architecture-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+        .architecture-circle {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .architecture-circle:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+        }
+        /* Iconos interactivos */
+        .architecture-circle i {
+            transition: transform 0.3s ease;
+        }
+        .architecture-circle:hover i {
+            transform: scale(1.1);
+        }
+
+
+        /* 6. Estilos para Línea de Tiempo de Fases (ACTUALIZADO) */
+        .phase-timeline {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 2rem 0;
+        }
+        /* La línea conectora */
+        .phase-timeline::before {
+            content: '';
+            position: absolute;
+            top: 52px; /* Alinear con el centro de los círculos (h-28) */
+            left: 8%;
+            right: 8%;
+            height: 4px;
+            background-color: #fed7d7; /* red-200 */
+            z-index: 0;
+        }
+        .phase-item {
+            position: relative;
+            text-align: center;
+        }
+        .phase-circle {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+        }
+        .phase-circle i {
+            transition: transform 0.3s ease;
+        }
+        .phase-item:hover .phase-circle {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(229, 62, 62, 0.15);
+        }
+        .phase-item:hover .phase-circle i {
+            transform: scale(1.1);
+        }
+        .phase-tooltip {
+            position: absolute;
+            bottom: 100%; /* Posicionar arriba del título */
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px) scale(0.95);
+            background-color: #2d3748; /* gray-800 */
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            width: 250px;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .phase-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #2d3748 transparent transparent transparent;
+        }
+        .phase-item:hover .phase-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-20px) scale(1);
+        }
+        /* Estilos responsivos para la línea de tiempo */
+        @media (max-width: 1023px) {
+            .phase-timeline {
+                flex-direction: column;
+                align-items: center;
+                gap: 4rem; /* Espacio entre fases en móvil */
+            }
+            .phase-timeline::before {
+                top: 5%;
+                bottom: 5%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 4px;
+                height: 90%;
+            }
+            .phase-tooltip {
+                left: 110%;
+                top: 50%;
+                bottom: auto;
+                transform: translateY(-50%) scale(0.95);
+            }
+            .phase-tooltip::after {
+                top: 50%;
+                left: -10px; /* Flecha a la izquierda */
+                margin-top: -5px;
+                margin-left: 0;
+                border-color: transparent #2d3748 transparent transparent;
+            }
+             .phase-item:hover .phase-tooltip {
+                transform: translateY(-50%) scale(1);
+            }
+        }
+        
+        /* Iconos interactivos en métodos de compra */
+        .purchase-option-icon {
+            transition: transform 0.3s ease;
+        }
+        .card:hover .purchase-option-icon {
+            transform: scale(1.1);
+        }
+
+        /* Iconos interactivos de las secciones principales */
+        .section-icon {
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .section-icon:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 10px rgba(229, 62, 62, 0.5));
+        }
+
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Canvas para el efecto de partículas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="content-wrapper">
+        <!-- Header & Navigation -->
+        <header class="bg-white/80 backdrop-blur-lg fixed top-0 left-0 right-0 z-50 shadow-md">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <img src="https://cdn.shopify.com/s/files/1/0616/2114/1591/files/microfarma-removebg-preview.png?v=1756235161" alt="Logo Microfarma" class="h-10" onerror="this.onerror=null;this.src='https://placehold.co/100x40/e53e3e/ffffff?text=Logo';">
+                </div>
+                <div class="hidden md:flex space-x-8 font-semibold">
+                    <a href="#inicio" class="nav-link text-gray-600 hover:text-red-600">Inicio</a>
+                    <a href="#portada" class="nav-link text-gray-600 hover:text-red-600">Propuesta</a>
+                    <a href="#objetivo" class="nav-link text-gray-600 hover:text-red-600">Objetivo</a>
+                    <a href="#beneficios" class="nav-link text-gray-600 hover:text-red-600">Beneficios</a>
+                    <a href="#alcance" class="nav-link text-gray-600 hover:text-red-600">Alcance</a>
+                    <a href="#funcionalidades" class="nav-link text-gray-600 hover:text-red-600">Funcionalidades</a>
+                    <a href="#arquitectura" class="nav-link text-gray-600 hover:text-red-600">Arquitectura</a>
+                    <a href="#opciones" class="nav-link text-gray-600 hover:text-red-600">Opciones</a>
+                    <a href="#costos" class="nav-link text-gray-600 hover:text-red-600">Inversión</a>
+                    <a href="#pasos" class="nav-link text-gray-600 hover:text-red-600">Conclusión</a>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Section 0: Inicio -->
+            <section id="inicio" class="section">
+                <div class="text-center">
+                    <img src="https://cdn.shopify.com/s/files/1/0616/2114/1591/files/microfarma-removebg-preview.png?v=1756235161" alt="Logo Droguerías Microfarma" class="mx-auto mb-8 scroll-animate zoom-in" style="max-width: 350px;" onerror="this.onerror=null;this.src='https://placehold.co/350x150/e53e3e/ffffff?text=Microfarma';">
+                    <h1 class="text-5xl md:text-8xl font-black mb-4 scroll-animate fade-in-up" style="transition-delay: 200ms;">Droguerías <span class="brand-red">Microfarma</span></h1>
+                    <p class="text-2xl md:text-4xl text-gray-600 max-w-4xl mx-auto scroll-animate fade-in-up" style="transition-delay: 400ms;">Huila - Colombia</p>
+                </div>
+            </section>
+
+            <!-- Section 1: Portada -->
+            <section id="portada" class="section">
+                <div class="text-center">
+                    <img src="https://cdn.shopify.com/s/files/1/0616/2114/1591/files/Diseno_sin_titulo_1.gif?v=1756260510" alt="Logo Propuesta" class="mx-auto mb-6 scroll-animate zoom-in" style="max-width: 300px;" onerror="this.onerror=null;this.src='https://placehold.co/300x100/cccccc/ffffff?text=Propuesta';">
+                    <h1 class="text-5xl md:text-7xl font-black mb-4 scroll-animate fade-in-up" style="transition-delay: 200ms;">Propuesta de Desarrollo <span class="brand-red">E-commerce</span></h1>
+                    <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto scroll-animate fade-in-up" style="transition-delay: 400ms;">Una propuesta integral para consolidar la presencia en línea de Microfarma, optimizar la experiencia del cliente e impulsar el crecimiento de las ventas.</p>
+                    <div class="bg-red-100 border-l-4 border-brand-red text-gray-700 p-4 rounded-lg inline-block shadow-md scroll-animate fade-in-up" style="transition-delay: 600ms;">
+                        <p class="font-bold">Proyección de Crecimiento:</p>
+                        <p>Se proyecta el 70% de crecimiento del mercado farmacéutico online en LATAM para 2028.</p>
+                    </div>
+                    <p class="text-lg text-gray-500 mt-8 scroll-animate fade-in" style="transition-delay: 800ms;">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                </div>
+            </section>
+
+            <!-- Section 2: Objetivo -->
+            <section id="objetivo" class="section">
+                <div class="container mx-auto card p-8 md:p-12 scroll-animate zoom-in">
+                    <div class="card-content">
+                        <div class="flex justify-center items-center gap-4 mb-8 scroll-animate fade-in-up" style="transition-delay: 200ms;">
+                             <i class="fa-solid fa-bullseye text-6xl brand-red section-icon"></i>
+                            <h2 class="text-4xl font-bold">Nuestro <span class="brand-red">Objetivo</span></h2>
+                        </div>
+                        <div class="flex flex-col md:flex-row items-center gap-12">
+                            <div class="md:w-1/2 relative scroll-animate fade-in-left" style="transition-delay: 400ms;">
+                                <img src="https://cdn.shopify.com/s/files/1/0616/2114/1591/files/WWW.MICROFARMA.COM_6.gif?v=1756240799" class="rounded-2xl shadow-xl" alt="Animación mostrando la plataforma de e-commerce" onerror="this.onerror=null;this.src='https://placehold.co/600x400/cccccc/ffffff?text=Visual';">
+                                
+                            </div>
+                            <div class="md:w-1/2 text-left scroll-animate fade-in-right" style="transition-delay: 600ms;">
+                                <ul class="space-y-4 text-lg text-gray-700">
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Fortalecer la presencia digital de Microfarma mediante un e-commerce moderno, seguro y escalable.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Optimizar la experiencia de compra, ofreciendo navegación sencilla, rápida y accesible desde cualquier dispositivo.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Impulsar el crecimiento de ventas mediante estrategias de marketing digital y fidelización de clientes.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Integrar procesos internos como inventario, facturación y envíos para mayor eficiencia operativa.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                </div>
+            </section>
+
+            <!-- Section Beneficios -->
+            <section id="beneficios" class="section">
+                <div class="container mx-auto card p-8 md:p-12 scroll-animate zoom-in">
+                    <div class="card-content">
+                        <div class="text-center mb-12 scroll-animate fade-in-up" style="transition-delay: 200ms;">
+                            <i class="fa-solid fa-thumbs-up text-6xl brand-red section-icon"></i>
+                            <h2 class="text-4xl font-bold">Beneficios para <span class="brand-red">Microfarma</span></h2>
+                        </div>
+                        <div class="max-w-4xl mx-auto text-left scroll-animate fade-in-up" style="transition-delay: 400ms;">
+                             <ul class="space-y-4 text-lg text-gray-700 grid md:grid-cols-2 gap-x-8 gap-y-4">
+                                <li class="flex items-start p-4 bg-gray-50/5 rounded-lg"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Mayor alcance comercial, llegando a clientes actuales y nuevos segmentos de mercado.</span></li>
+                                <li class="flex items-start p-4 bg-gray-50/5 rounded-lg"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Disponibilidad 24/7, permitiendo generar ventas en cualquier momento.</span></li>
+                                <li class="flex items-start p-4 bg-gray-50/5 rounded-lg"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Mejor experiencia del cliente, lo que aumenta la fidelización y recompra.</span></li>
+                                <li class="flex items-start p-4 bg-gray-50/5 rounded-lg"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Mayor eficiencia operativa, al integrar procesos en una sola plataforma.</span></li>
+                                <li class="flex items-start p-4 bg-gray-50/5 rounded-lg md:col-span-2"><i class="fa-solid fa-check-circle text-green-500 text-2xl mr-3 mt-1 flex-shrink-0"></i><span>Posibilidad de implementar estrategias de marketing digital (campañas, promociones, remarketing, etc.).</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                </div>
+            </section>
+
+
+             <!-- Section 3: Alcance del Proyecto -->
+            <section id="alcance" class="section">
+                 <div class="container mx-auto card p-8 md:p-12 scroll-animate zoom-in">
+                    <div class="card-content">
+                        <div class="text-center mb-12 scroll-animate fade-in-up" style="transition-delay: 200ms;">
+                            <i class="fa-solid fa-rocket text-6xl brand-red section-icon"></i>
+                            <h2 class="text-4xl font-bold">Fases y <span class="brand-red">Alcance</span> del Proyecto</h2>
+                            <p class="text-lg text-gray-600 mt-2">Un plan de trabajo estructurado para garantizar la entrega en un máximo de 4 meses.</p>
+                        </div>
+                        <div class="phase-timeline">
+                            <!-- Fase 1 -->
+                            <div class="phase-item flex-1 flex flex-col items-center scroll-animate fade-in-up" style="transition-delay: 400ms;">
+                                <div class="phase-circle bg-white p-6 rounded-full shadow-lg border-4 border-red-200 flex items-center justify-center h-28 w-28">
+                                    <i class="fa-solid fa-pencil-ruler text-5xl brand-red"></i>
+                                </div>
+                                <h3 class="font-bold mt-4 text-lg">Fase 1: Planificación y Diseño</h3>
+                                <div class="phase-tooltip">Nos reunimos para entender sus necesidades y definimos el plan. Luego, creamos el "plano" visual de cómo se verá y sentirá la página web para sus clientes.</div>
+                            </div>
+                            <!-- Fase 2 -->
+                            <div class="phase-item flex-1 flex flex-col items-center scroll-animate fade-in-up" style="transition-delay: 500ms;">
+                                <div class="phase-circle bg-white p-6 rounded-full shadow-lg border-4 border-red-200 flex items-center justify-center h-28 w-28">
+                                    <i class="fa-solid fa-store text-5xl brand-red"></i>
+                                </div>
+                                <h3 class="font-bold mt-4 text-lg">Fase 2: Construcción Tienda</h3>
+                                <div class="phase-tooltip">Aquí es donde construimos todo lo que el cliente ve: las páginas, los botones y el catálogo de productos. Nos aseguramos de que funcione perfecto en celulares y computadores.</div>
+                            </div>
+                            <!-- Fase 3 -->
+                            <div class="phase-item flex-1 flex flex-col items-center scroll-animate fade-in-up" style="transition-delay: 600ms;">
+                                <div class="phase-circle bg-white p-6 rounded-full shadow-lg border-4 border-red-200 flex items-center justify-center h-28 w-28">
+                                    <i class="fa-solid fa-cogs text-5xl brand-red"></i>
+                                </div>
+                                <h3 class="font-bold mt-4 text-lg">Fase 3: Creación del "Motor"</h3>
+                                <div class="phase-tooltip">Trabajamos en la parte "invisible" de la web. Creamos el cerebro que hace que todo funcione, como procesar las compras y conectar la información de forma segura.</div>
+                            </div>
+                            <!-- Fase 4 -->
+                            <div class="phase-item flex-1 flex flex-col items-center scroll-animate fade-in-up" style="transition-delay: 700ms;">
+                                <div class="phase-circle bg-white p-6 rounded-full shadow-lg border-4 border-red-200 flex items-center justify-center h-28 w-28">
+                                    <i class="fa-solid fa-sliders text-5xl brand-red"></i>
+                                </div>
+                                <h3 class="font-bold mt-4 text-lg">Fase 4: Panel de Control</h3>
+                                <div class="phase-tooltip">Desarrollamos un panel de control privado y fácil de usar para que puedan gestionar la página, cambiar banners, ver los pedidos y administrar el contenido sin complicaciones.</div>
+                            </div>
+                            <!-- Fase 5 -->
+                            <div class="phase-item flex-1 flex flex-col items-center scroll-animate fade-in-up" style="transition-delay: 800ms;">
+                                <div class="phase-circle bg-white p-6 rounded-full shadow-lg border-4 border-red-200 flex items-center justify-center h-28 w-28">
+                                    <i class="fa-solid fa-bullhorn text-5xl brand-red"></i>
+                                </div>
+                                <h3 class="font-bold mt-4 text-lg">Fase 5: Lanzamiento</h3>
+                                <div class="phase-tooltip">Hacemos pruebas exhaustivas para garantizar que todo funcione a la perfección y sea seguro. Con su aprobación final, ¡lanzamos la tienda en línea para todo el público!</div>
+                            </div>
+                            <!-- Fase 6 -->
+                            <div class="phase-item flex-1 flex flex-col items-center scroll-animate fade-in-up" style="transition-delay: 900ms;">
+                                <div class="phase-circle bg-white p-6 rounded-full shadow-lg border-4 border-red-200 flex items-center justify-center h-28 w-28">
+                                    <i class="fa-solid fa-life-ring text-5xl brand-red"></i>
+                                </div>
+                                <h3 class="font-bold mt-4 text-lg">Fase 6: Soporte y Mejora</h3>
+                                <div class="phase-tooltip">Una vez lanzada la web, ofrecemos soporte continuo para resolver incidencias y proponemos mejoras para que la plataforma crezca junto a su negocio.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                 </div>
+            </section>
+
+            <!-- Section 4: Funcionalidades -->
+            <section id="funcionalidades" class="section">
+                <div class="container mx-auto card p-8 md:p-12 scroll-animate zoom-in">
+                    <div class="card-content">
+                        <div class="text-center scroll-animate fade-in-up" style="transition-delay: 200ms;">
+                            <i class="fa-solid fa-clipboard-list text-6xl brand-red section-icon"></i>
+                            <h2 class="text-4xl font-bold mb-8">Funcionalidades <span class="brand-red">Clave</span> de la Plataforma</h2>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-8 text-left">
+                            <div class="md:w-1/2 scroll-animate fade-in-left" style="transition-delay: 400ms;">
+                                <h3 class="text-2xl font-bold mb-4">Para el Cliente:</h3>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-xl mr-2 mt-1"></i> <span><strong>Catálogo de Productos:</strong> Navegación por categorías y buscador inteligente.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-xl mr-2 mt-1"></i> <span><strong>Carrito de Compras:</strong> Añadir, modificar y eliminar productos fácilmente.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-xl mr-2 mt-1"></i> <span><strong>Múltiples Opciones de Compra:</strong> Flexibilidad para pagar en línea, coordinar por WhatsApp o elegir la opción que prefiera.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-xl mr-2 mt-1"></i> <span><strong>Registro de Usuarios:</strong> Creación de cuentas para recolección de datos y futuras compras.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-green-500 text-xl mr-2 mt-1"></i> <span><strong>Localizador de Sedes:</strong> Mapa interactivo para encontrar la sucursal más cercana.</span></li>
+                                </ul>
+                            </div>
+                            <div class="md:w-1/2 scroll-animate fade-in-right" style="transition-delay: 600ms;">
+                                <h3 class="text-2xl font-bold mb-4">Para el Administrador (Consola):</h3>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-blue-500 text-xl mr-2 mt-1"></i> <span><strong>Gestión de Contenido:</strong> Subir y modificar banners, imágenes y textos promocionales.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-blue-500 text-xl mr-2 mt-1"></i> <span><strong>Administración de Pedidos:</strong> Visualizar y gestionar las órdenes de compra recibidas.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-blue-500 text-xl mr-2 mt-1"></i> <span><strong>Gestión de Sedes:</strong> Administrar la información de los puntos de venta físicos.</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check-circle text-blue-500 text-xl mr-2 mt-1"></i> <span><strong>Acceso Seguro:</strong> Panel protegido con usuario y contraseña únicos.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                </div>
+            </section>
+            
+            <!-- Section 5: Arquitectura -->
+            <section id="arquitectura" class="section">
+                <div class="container mx-auto card p-8 md:p-12 scroll-animate zoom-in">
+                    <div class="card-content">
+                        <h2 class="text-4xl font-bold mb-12 scroll-animate fade-in-up" style="transition-delay: 200ms;">Arquitectura de la <span class="brand-red">Solución</span></h2>
+                        <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                            <!-- Frontend -->
+                            <div class="architecture-item flex flex-col items-center text-center scroll-animate zoom-in" style="transition-delay: 400ms;">
+                                <div class="bg-white p-6 rounded-full shadow-inner border-4 border-blue-400 architecture-circle flex items-center justify-center h-32 w-32 text-blue-500">
+                                    <i class="fa-solid fa-desktop text-6xl"></i>
+                                </div>
+                                <h3 class="font-bold mt-2">Frontend</h3>
+                                <p class="text-sm text-gray-600">(Cliente y Admin)</p>
+                                <div class="architecture-tooltip">La parte visual con la que interactúan los usuarios. Construido con tecnologías modernas para una experiencia rápida y fluida.</div>
+                            </div>
+                            <!-- Flecha -->
+                            <div class="text-4xl text-gray-400 diagram-arrow px-4 animated-arrow scroll-animate fade-in" style="transition-delay: 500ms;">→</div>
+                            <!-- API -->
+                            <div class="architecture-item flex flex-col items-center text-center scroll-animate zoom-in" style="transition-delay: 600ms;">
+                                <div class="bg-white p-6 rounded-full shadow-inner border-4 border-purple-400 architecture-circle flex items-center justify-center h-32 w-32 text-purple-500">
+                                    <i class="fa-solid fa-plug text-6xl"></i>
+                                </div>
+                                <h3 class="font-bold mt-2">API REST</h3>
+                                <p class="text-sm text-gray-600">(Comunicación)</p>
+                                <div class="architecture-tooltip">El puente de comunicación que conecta de forma segura el Frontend con el Backend para el intercambio de datos.</div>
+                            </div>
+                            <!-- Flecha -->
+                            <div class="text-4xl text-gray-400 diagram-arrow px-4 animated-arrow scroll-animate fade-in" style="transition-delay: 700ms; animation-delay: 0.5s;">→</div>
+                            <!-- Backend -->
+                            <div class="architecture-item flex flex-col items-center text-center scroll-animate zoom-in" style="transition-delay: 800ms;">
+                                <div class="bg-white p-6 rounded-full shadow-inner border-4 border-red-400 architecture-circle flex items-center justify-center h-32 w-32 text-red-500">
+                                    <i class="fa-solid fa-brain text-6xl"></i>
+                                </div>
+                                <h3 class="font-bold mt-2">Backend</h3>
+                                <p class="text-sm text-gray-600">(Lógica del Negocio)</p>
+                                <div class="architecture-tooltip">El 'cerebro' de la aplicación. Aquí se procesa toda la lógica de negocio, se gestionan usuarios, productos y pedidos.</div>
+                            </div>
+                             <!-- Flecha -->
+                            <div class="text-4xl text-gray-400 diagram-arrow px-4 animated-arrow scroll-animate fade-in" style="transition-delay: 900ms; animation-delay: 1s;">→</div>
+                            <!-- Base de Datos -->
+                            <div class="architecture-item flex flex-col items-center text-center scroll-animate zoom-in" style="transition-delay: 1000ms;">
+                                <div class="bg-white p-6 rounded-full shadow-inner border-4 border-green-400 architecture-circle flex items-center justify-center h-32 w-32 text-green-500">
+                                   <i class="fa-solid fa-database text-6xl"></i>
+                                </div>
+                                <h3 class="font-bold mt-2">Base de Datos</h3>
+                                <p class="text-sm text-gray-600">(Información)</p>
+                                <div class="architecture-tooltip">El sistema de almacenamiento seguro donde se guarda toda la información vital, como productos, pedidos y cuentas de clientes.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                </div>
+            </section>
+
+            <!-- Section 6: Opciones de Métodos de Compra -->
+            <section id="opciones" class="section">
+                <div class="container mx-auto card p-8 md:p-12 scroll-animate zoom-in">
+                    <div class="card-content">
+                        <div class="text-center mb-12 scroll-animate fade-in-up" style="transition-delay: 200ms;">
+                            <i class="fa-solid fa-shopping-cart text-6xl brand-red section-icon"></i>
+                            <h2 class="text-4xl font-bold">Opciones de <span class="brand-red">Métodos de Compra</span></h2>
+                            <p class="text-lg text-gray-600 mt-2">Elija la modalidad que mejor se adapte a su modelo de negocio.</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <div class="card p-8 text-center scroll-animate fade-in-up" style="transition-delay: 400ms;">
+                                <div class="flex items-center justify-center h-28 w-28 mx-auto mb-4 bg-white p-6 rounded-full shadow-lg border-4 border-green-300">
+                                    <i class="fa-brands fa-whatsapp text-6xl text-green-500 purchase-option-icon"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-center mb-4">Opción 1: WhatsApp</h3>
+                                <p class="text-center">El cliente finaliza su pedido y es redirigido al WhatsApp de la sede que escoja para coordinar el pago y envío con un asesor.</p>
+                            </div>
+                            <div class="card p-8 text-center scroll-animate fade-in-up" style="transition-delay: 550ms;">
+                                <div class="flex items-center justify-center h-28 w-28 mx-auto mb-4 bg-white p-6 rounded-full shadow-lg border-4 border-blue-300">
+                                    <i class="fa-solid fa-credit-card text-6xl text-blue-500 purchase-option-icon"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-center mb-4">Opción 2: Pasarela de Pago</h3>
+                                <p class="text-center">Proceso 100% automatizado con pagos directos en su sitio web (tarjetas, PSE, etc.).</p>
+                            </div>
+                            <div class="card p-8 text-center md:col-span-2 lg:col-span-1 scroll-animate fade-in-up" style="transition-delay: 700ms;">
+                                <div class="flex items-center justify-center h-28 w-28 mx-auto mb-4 bg-white p-4 rounded-full shadow-lg border-4 border-orange-300 purchase-option-icon">
+                                    <i class="fa-brands fa-whatsapp text-4xl text-green-500"></i>
+                                    <span class="text-3xl text-gray-400 mx-1 font-light">+</span>
+                                    <i class="fa-solid fa-credit-card text-4xl text-blue-500"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-center mb-4">Opción 3: Híbrida</h3>
+                                <p class="text-center">La máxima flexibilidad. Permite al cliente elegir si pagar en línea a través de la pasarela o finalizar su compra por WhatsApp.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                </div>
+            </section>
+
+            <!-- Section 7: Desglose de Costos -->
+            <section id="costos" class="section">
+                <div class="container mx-auto scroll-animate fade-in-up">
+                    <div class="text-center mb-12">
+                        <i class="fa-solid fa-coins text-6xl brand-red section-icon"></i>
+                        <h2 class="text-4xl font-bold">Inversión del <span class="brand-red">Proyecto</span></h2>
+                    </div>
+                    <div class="card p-8 md:p-12 overflow-x-auto">
+                        <div class="card-content">
+                            <!-- Tabla de Desarrollo -->
+                            <h3 class="text-2xl font-bold text-center mb-6">Costos de Desarrollo de la Plataforma</h3>
+                            <table class="w-full text-left min-w-[800px]">
+                                <thead>
+                                    <tr class="border-b-2 border-gray-200">
+                                        <th class="p-4 text-lg font-bold">Fase / Concepto</th>
+                                        <th class="p-4 text-lg font-bold text-center">Opción 1 (WhatsApp)</th>
+                                        <th class="p-4 text-lg font-bold text-center">Opción 2 (Pasarela)</th>
+                                        <th class="p-4 text-lg font-bold text-center">Opción 3 (Híbrida)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="p-4 font-semibold">Fase 1: Recolección y Diseño UI/UX</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="p-4 font-semibold">Fase 2 y 3: Desarrollo Frontend y Backend</td>
+                                        <td class="p-4 text-center">$5.000.000</td>
+                                        <td class="p-4 text-center">$5.000.000</td>
+                                        <td class="p-4 text-center">$5.000.000</td>
+                                    </tr>
+                                     <tr class="hover:bg-gray-50">
+                                        <td class="p-4 font-semibold">Fase 4: Consola de Admin e Integración DB</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="p-4 font-semibold">Configuración de Método de Compra</td>
+                                        <td class="p-4 text-center font-bold text-red-600">$500.000</td>
+                                        <td class="p-4 text-center font-bold text-red-600">$1.000.000</td>
+                                        <td class="p-4 text-center font-bold text-red-600">$1.500.000</td>
+                                    </tr>
+                                     <tr class="hover:bg-gray-50">
+                                        <td class="p-4 font-semibold">Fase 5: Pruebas y Lanzamiento</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                        <td class="p-4 text-center">$500.000</td>
+                                    </tr>
+                                    <tr class="bg-gray-100 font-bold">
+                                        <td class="p-4 text-xl">Subtotal Desarrollo</td>
+                                        <td class="p-4 text-center text-xl">$7.000.000</td>
+                                        <td class="p-4 text-center text-xl">$7.500.000</td>
+                                        <td class="p-4 text-center text-xl">$8.000.000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            
+                            <!-- Cotización de Dominio y Hosting -->
+                            <div class="mt-16">
+                                <h3 class="text-2xl font-bold text-center mb-4">Cotización de Dominio y Hosting Anual</h3>
+                                <div class="text-gray-700 text-center max-w-4xl mx-auto">
+                                    <p class="mb-6">A continuación, se presentan las cotizaciones para los dominios solicitados. Es crucial entender la diferencia entre un dominio disponible para registro y un dominio premium.</p>
+                                </div>
+                                
+                                <!-- Dominio .com (Premium) -->
+                                <div class="mt-8">
+                                    <h4 class="text-xl font-bold text-center mb-2">Dominio Premium: <code class="bg-red-100 text-red-700 rounded px-2 py-1">microfarma.com</code></h4>
+                                    <div class="bg-yellow-50 border border-yellow-300 rounded-lg p-6 max-w-3xl mx-auto text-sm text-yellow-800">
+                                        <p class="font-bold mb-2">¡Atención! Este dominio ya está registrado y se considera "Premium".</p>
+                                        <p>Esto significa que no se puede registrar a un precio estándar. Se debe comprar al propietario actual a través de un intermediario como **GoDaddy**. El valor de adquisición es de **$1.189.064 COP** (pago único). Después de la compra, la renovación anual es de **$84.999 COP** aproximadamente.</p>
+                                        <p class="mt-2">**No recomendamos esta opción debido al alto costo inicial.**</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Dominios .co y .com.co (Disponibles) -->
+                                <div class="mt-12">
+                                    <h4 class="text-xl font-bold text-center mb-6">Dominios Disponibles: <code class="bg-green-100 text-green-700 rounded px-2 py-1">microfarma.co</code> y <code class="bg-green-100 text-green-700 rounded px-2 py-1">microfarma.com.co</code></h4>
+                                    <p class="text-center text-gray-600 mb-8 max-w-4xl mx-auto">Estas son las opciones recomendadas. A continuación, 3 cotizaciones de hosting que incluyen el registro de cualquiera de estos dos dominios. <br><strong class="text-sm">(Precios aproximados, verificados al 26/08/2025 y sujetos a cambios por el proveedor).</strong></p>
+
+                                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
+                                        <!-- Opción 1 -->
+                                        <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-red-500 flex flex-col">
+                                            <h4 class="font-bold text-xl mb-2">Opción 1: Hostinger</h4>
+                                            <p class="text-sm bg-red-100 text-red-700 font-semibold py-1 px-3 rounded-full self-start mb-4">Mejor Calidad-Precio</p>
+                                            <div class="flex-grow">
+                                                <p class="font-semibold mb-2">Características Principales:</p>
+                                                <ul class="text-sm space-y-2 text-gray-700 list-disc list-inside">
+                                                    <li><strong class="text-gray-800">Dominio:</strong> Gratis (1er año)</li>
+                                                    <li><strong class="text-gray-800">Almacenamiento:</strong> 100 GB SSD</li>
+                                                    <li><strong class="text-gray-800">SSL y Correos:</strong> Gratuitos e ilimitados</li>
+                                                </ul>
+                                            </div>
+                                            <div class="mt-6 pt-4 border-t">
+                                                <p class="text-sm text-gray-600">Inversión Total Primer Año:</p>
+                                                <p class="text-2xl font-extrabold text-red-600">$154.800 COP</p>
+                                                <p class="text-xs text-gray-500 mt-1">Renovación anual aprox.: $358.800 COP</p>
+                                            </div>
+                                        </div>
+                                        <!-- Opción 2 -->
+                                        <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-blue-500 flex flex-col">
+                                            <h4 class="font-bold text-xl mb-2">Opción 2: GoDaddy</h4>
+                                            <p class="text-sm bg-blue-100 text-blue-700 font-semibold py-1 px-3 rounded-full self-start mb-4">Soporte Premium</p>
+                                            <div class="flex-grow">
+                                                <p class="font-semibold mb-2">Características Principales:</p>
+                                                <ul class="text-sm space-y-2 text-gray-700 list-disc list-inside">
+                                                    <li><strong class="text-gray-800">Dominio y SSL:</strong> Gratis (1er año)</li>
+                                                    <li><strong class="text-gray-800">Almacenamiento:</strong> 25 GB</li>
+                                                    <li><strong class="text-gray-800">Correos:</strong> 2 cuentas Microsoft 350 gratis (1er año)</li>
+                                                </ul>
+                                            </div>
+                                            <div class="mt-6 pt-4 border-t">
+                                                <p class="text-sm text-gray-600">Inversión Total Primer Año:</p>
+                                                <p class="text-2xl font-extrabold text-blue-600">$179.988 COP</p>
+                                                <p class="text-xs text-gray-500 mt-1">Renovación anual aprox.: $443.988 COP</p>
+                                            </div>
+                                        </div>
+                                        <!-- Opción 3 -->
+                                        <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-green-500 flex flex-col">
+                                            <h4 class="font-bold text-xl mb-2">Opción 3: ColombiaHosting</h4>
+                                            <p class="text-sm bg-green-100 text-green-700 font-semibold py-1 px-3 rounded-full self-start mb-4">Proveedor Local</p>
+                                            <div class="flex-grow">
+                                                <p class="font-semibold mb-2">Características Principales:</p>
+                                                <ul class="text-sm space-y-2 text-gray-700 list-disc list-inside">
+                                                    <li><strong class="text-gray-800">Almacenamiento:</strong> 10 GB SSD NVMe</li>
+                                                    <li><strong class="text-gray-800">SSL y Correos:</strong> Gratuitos e ilimitados</li>
+                                                    <li><strong class="text-gray-800">Facturación:</strong> Legal en Colombia</li>
+                                                </ul>
+                                            </div>
+                                            <div class="mt-6 pt-4 border-t">
+                                                <p class="text-sm text-gray-600">Inversión Total Primer Año (con .co):</p>
+                                                <p class="text-2xl font-extrabold text-green-600">$235.000 COP</p>
+                                                <p class="text-xs text-gray-500 mt-1">Renovación anual aprox.: $242.000 COP</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-12 text-center bg-red-50 p-6 rounded-lg">
+                               <h3 class="text-2xl font-black">Cálculo de la Inversión Total Inicial</h3>
+                               <p class="text-gray-700 mt-2 max-w-3xl mx-auto">La inversión total para el primer año se calcula sumando el <strong class="brand-red">"Subtotal Desarrollo"</strong> de la opción de compra que elija, más el costo anual del plan de <strong class="brand-red">"Hosting + Dominio"</strong> que prefiera.</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 8: Conclusión -->
+            <section id="pasos" class="section">
+                <div class="container mx-auto text-center card p-8 md:p-12 scroll-animate zoom-in">
+                    <div class="card-content">
+                        <!-- Metodología de Pago -->
+                        <div class="scroll-animate fade-in-up" style="transition-delay: 200ms;">
+                            <i class="fa-solid fa-handshake text-6xl brand-red section-icon"></i>
+                            <h2 class="text-4xl font-bold mb-6">Metodología y <span class="brand-red">Forma de Pago</span></h2>
+                        </div>
+                        <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8 text-left scroll-animate fade-in-up" style="transition-delay: 400ms;">
+                            <div class="bg-gray-100 p-6 rounded-lg">
+                                <h3 class="font-bold text-xl mb-2">Condiciones de Pago</h3>
+                                <p>Se deberán realizar el 25% durante los 4 meses que dure el proyecto para así completar el 100% al finalizarlo.</p>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-lg">
+                                 <h3 class="font-bold text-xl mb-2">Medios de Pago</h3>
+                                 <p>Aceptamos transferencias a <strong>Bancolombia, Nequi y Caja Social.</strong></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Línea divisoria -->
+                        <hr class="my-12 border-gray-200/50">
+                
+                        <!-- Conclusión -->
+                        <div class="scroll-animate fade-in-up" style="transition-delay: 600ms;">
+                            <i class="fa-solid fa-rocket text-6xl brand-red section-icon"></i>
+                            <h2 class="text-4xl font-bold mb-6">Una Inversión Estratégica para el <span class="brand-red">Futuro</span></h2>
+                        </div>
+                        <div class="max-w-4xl mx-auto scroll-animate fade-in-up" style="transition-delay: 800ms;">
+                            <p class="text-xl text-gray-700 max-w-3xl mx-auto mb-8">
+                                Este proyecto es más que la creación de un sitio web; es la construcción de un activo digital fundamental que posicionará a **Droguerías Microfarma** a la vanguardia del mercado farmacéutico. Al invertir en esta plataforma, no solo estarán abriendo un nuevo y potente canal de ventas, sino también fortaleciendo su marca, fidelizando clientes y asegurando la competitividad de la empresa en la era digital.
+                            </p>
+                            <p class="text-xl text-gray-700 max-w-3xl mx-auto mb-8">
+                                Estamos listos para ser sus aliados estratégicos en este emocionante paso. Cualquier duda o inquietud, estamos muy atentos.
+                            </p>
+                            <!-- REEMPLAZA ESTE ENLACE CON LA URL DE TU GIF -->
+                            <img src="https://cdn.shopify.com/s/files/1/0616/2114/1591/files/Diseno_sin_titulo.gif?v=1756260510" alt="Contacto GIF" class="mx-auto mt-8 rounded-lg shadow-lg">
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-auto pt-6 text-center border-t border-gray-200/20">Agosto, 2025 | Preparado por: David Gonzalez & Alix Ceron</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-gray-800 text-white py-6">
+            <div class="container mx-auto text-center">
+                <p>&copy; 2025 | Propuesta de Desarrollo para Droguerías Microfarma</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- SCRIPT PARA MEJORAS PROFESIONALES ---
+
+        // 1. Animación de Revelado al Desplazar (Scroll Reveal) usando Intersection Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1 // Se activa cuando el 10% del elemento es visible
+        });
+
+        const elementsToAnimate = document.querySelectorAll('.scroll-animate');
+        elementsToAnimate.forEach((el) => observer.observe(el));
+
+        // 2. Resaltado del Enlace de Navegación Activo
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('header nav a');
+
+        function changeNavOnScroll() {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                // Ajuste para la altura del encabezado fijo (88px)
+                if (window.pageYOffset >= sectionTop - 88) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active-nav');
+                const href = link.getAttribute('href');
+                if (href && href.substring(1) === current) {
+                    link.classList.add('active-nav');
+                }
+            });
+        }
+        window.addEventListener('scroll', changeNavOnScroll);
+        changeNavOnScroll();
+
+
+        // --- SCRIPT DE PARTÍCULAS (con color de marca) ---
+
+        const canvas = document.getElementById('particleCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+        
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        let particlesArray = [];
+        
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x; this.y = y;
+                this.directionX = directionX; this.directionY = directionY;
+                this.size = size; this.color = color;
+                this.baseSize = size; this.baseColor = color;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            update() {
+                if (this.x > canvas.width || this.x < 0) { this.directionX = -this.directionX; }
+                if (this.y > canvas.height || this.y < 0) { this.directionY = -this.directionY; }
+
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < mouse.radius) {
+                    this.size = this.baseSize * 2.5;
+                    this.color = 'rgba(229, 62, 62, 1)';
+                } else {
+                    this.size = this.baseSize;
+                    this.color = this.baseColor;
+                }
+                
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            const numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * .4) - .2;
+                let directionY = (Math.random() * .4) - .2;
+                let color = 'rgba(229, 62, 62, 0.5)';
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connect();
+        }
+        
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) +
+                                     ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = `rgba(229, 62, 62, ${opacityValue})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            mouse.radius = ((canvas.height / 80) * (canvas.width / 80));
+            init();
+        });
+
+        init();
+        animate();
+    });
+    </script>
+</body>
+</html>
